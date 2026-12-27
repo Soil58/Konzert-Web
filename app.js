@@ -234,7 +234,17 @@ function renderHead() {
   $("sum").innerHTML = f.length ? `<div class="sum"><div><b>${f.length}</b><span>Konzerte</span></div><div><b>${new Set(f.map(c => c.d)).size}</b><span>Tage</span></div><div><b>${nv}</b><span>Locations</span></div></div>` + (D?.generated ? `<p class="sumnote">Stand ${new Date(D.generated).toLocaleDateString("de-DE")}</p>` : "") : "";
 }
 
+function renderLoss() {
+  $("lossnote").hidden = !isPublic();
+  if (!isPublic()) return;
+  $("lossnote-t").textContent = "Sie wird nur auf diesem Gerät gespeichert, ohne Sicherung. " + (native
+    ? "Sie ist weg, wenn du die App deinstallierst oder ihre Daten löschst. Updates behalten sie."
+    : "Sie ist weg, wenn du die Website-Daten löschst, ein privates Fenster nutzt oder das Gerät wechselst. Andere Browser und die Android-App haben eine eigene Liste." + (isIOS() ? " Auf dem iPhone: erst zum Home-Bildschirm hinzufügen, dann dort merken, denn Safari und das Symbol speichern getrennt." : ""))
+    + " Wichtige Termine zusätzlich in den Kalender eintragen.";
+}
+
 function renderPublic() {
+  renderLoss();
   $("tab-info").hidden = !D?.info_html;
   $("beta").hidden = !isPublic();
   $("remind").hidden = !native;
@@ -463,4 +473,6 @@ native?.saveConfig?.(JSON.stringify(cfg));
 try { if (native?.getVersion) $("ver").textContent = native.getVersion(); else if (KA.version) $("ver").textContent = KA.version } catch { }
 doSync(true);
 askStart();
+// Browser bitten, den Speicher nicht bei Platzmangel zu räumen (keine Garantie).
+if (!native) navigator.storage?.persist?.().catch(() => { });
 if (LS.get("ka.autoupd", true)) checkUpdate();
