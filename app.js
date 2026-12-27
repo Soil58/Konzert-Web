@@ -295,6 +295,62 @@ function updateMail() {
   $("fb-send").href = `mailto:${FB_MAIL}?subject=${encodeURIComponent("Feedback Konzert-App Beta: " + fbCat)}&body=${encodeURIComponent(fbBody())}`;
 }
 
+/* ---------- Startfrage (nur Browser-Testversion) ---------- */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isInstalled = () => navigator.standalone || !!window.matchMedia?.("(display-mode: standalone)").matches;
+function askStart() {
+  if (native || !KA.publicData || !KA.apk || cfg.token || isInstalled() || LS.get("ka.start", "") === "web") return;
+  $("start-dl").href = KA.apk;
+  if (isIOS()) {
+    $("start-app").hidden = true;
+    $("start-note").textContent = "Für iPhone und iPad gibt es keine App. Tipp: in Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen.";
+  } else if (!/Android/.test(navigator.userAgent)) $("start-note").textContent = "Die App läuft nur auf Android-Handys. Öffne diese Seite dort, um sie zu installieren.";
+  $("start").hidden = false;
+}
+$("start-web").addEventListener("click", () => { LS.set("ka.start", "web"); $("start").hidden = true });
+$("start-app").addEventListener("click", () => { $("start-ask").hidden = true; $("start-how").hidden = false });
+$("start-back").addEventListener("click", () => { $("start-ask").hidden = false; $("start-how").hidden = true });
+$("start-legal").addEventListener("click", () => { LS.set("ka.start", "web"); $("start").hidden = true; showView("set"); openPage("legal") });
+
+/* ---------- App-Update (nur Android-App) ---------- */
+const canUpdate = !!native?.checkUpdate;
+let upd = { state: "none" };
+function checkUpdate() { if (!canUpdate || upd.state === "checking") return; upd = { state: "checking" }; renderUpdate(); native.checkUpdate() }
+window.kaUpdate = o => {
+  if (o.state === "idle") return;
+  upd = { version: upd.version, ...o };
+  renderUpdate();
+};
+const UP_READY = ["available", "permission", "confirm", "failed"];
+function renderUpdate() {
+  if (!canUpdate) return;
+  const avail = [...UP_READY, "downloading", "installing"].includes(upd.state);
+  $("upbanner").hidden = !avail;
+  if (avail) $("upbanner-t").textContent = `Neue Version ${upd.version || ""} verfügbar`;
+  const pct = upd.percent >= 0 ? ` ${upd.percent} %` : "";
+  const [text, btn, on] = {
+    none: ["Noch nicht gesucht", "Nach Updates suchen", true],
+    checking: ["Suche nach Updates …", "Nach Updates suchen", false],
+    uptodate: ["Du hast die neueste Version.", "Nach Updates suchen", true],
+    checkfailed: [upd.message, "Erneut suchen", true],
+    available: [`Version ${upd.version} ist da.`, "Jetzt aktualisieren", true],
+    permission: ["Erlaube der App in der Android-Einstellung das Installieren von Apps und tippe dann hier erneut.", "Jetzt aktualisieren", true],
+    downloading: [`Wird geladen …${pct}`, "Lädt", false],
+    installing: ["Wird installiert …", "Bitte warten", false],
+    confirm: ["Bitte die Installation bestätigen.", "Installation fortsetzen", true],
+    failed: [upd.message, "Erneut versuchen", true]
+  }[upd.state] || ["", "Nach Updates suchen", true];
+  $("uptext").textContent = text; $("upbtn").textContent = btn; $("upbtn").disabled = !on;
+}
+if (canUpdate) {
+  $("updbox").hidden = false;
+  $("upver").textContent = native.getVersion?.() || "";
+  $("upauto").checked = LS.get("ka.autoupd", true);
+  $("upauto").addEventListener("change", ev => LS.set("ka.autoupd", ev.target.checked));
+  $("upbtn").addEventListener("click", () => UP_READY.includes(upd.state) ? native.startUpdate() : checkUpdate());
+  $("upbanner-go").addEventListener("click", () => { showView("set"); $("updbox").scrollIntoView({ block: "center" }) });
+}
+
 /* ---------- Kalender ---------- */
 function calArgs(m) {
   const [y, mo, d] = m.d.split("-").map(Number), t = m.t || "";
@@ -394,6 +450,7 @@ $("setf").addEventListener("submit", ev => {
   LS.set("ka.cfg", cfg); etag = ""; LS.set("ka.etag", "");
   native?.saveConfig?.(JSON.stringify(cfg));
   doSync(true);
+  if (LS.get("ka.autoupd", true)) checkUpdate();
 });
 
 function fillSettings() { $("s-token").value = cfg.token; $("s-repo").value = cfg.repo; $("s-r1").checked = cfg.r1; $("s-r0").checked = cfg.r0 }
@@ -405,3 +462,5 @@ if (KA.sw && !native && "serviceWorker" in navigator) navigator.serviceWorker.re
 native?.saveConfig?.(JSON.stringify(cfg));
 try { if (native?.getVersion) $("ver").textContent = native.getVersion(); else if (KA.version) $("ver").textContent = KA.version } catch { }
 doSync(true);
+askStart();
+if (LS.get("ka.autoupd", true)) checkUpdate();

@@ -30,6 +30,30 @@
 <symbol id="i-markout" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></symbol>
 </svg>
 
+<div id="start" class="start" hidden role="dialog" aria-modal="true" aria-labelledby="start-h">
+<div class="in">
+<h2 id="start-h">Konzerte Hamburg</h2>
+<p>Metal, Punk und mehr. Testversion (Beta).</p>
+<div id="start-ask">
+<p><b>Wie möchtest du die Konzertübersicht nutzen?</b></p>
+<button type="button" class="btn fill" id="start-web">Im Browser öffnen</button>
+<button type="button" class="btn" id="start-app">Als Android-App installieren</button>
+<p class="hint" id="start-note"></p>
+</div>
+<div id="start-how" hidden>
+<p><a class="btn fill" id="start-dl" download>App herunterladen</a></p>
+<ol>
+<li>Die heruntergeladene Datei öffnen.</li>
+<li>Fragt Android nach „Unbekannte Apps installieren“, einmal erlauben.</li>
+<li>„Installieren“ tippen. Meldet sich Play Protect, „Trotzdem installieren“ wählen.</li>
+</ol>
+<p class="hint">Spätere Versionen holt die App selbst.</p>
+<button type="button" class="btn" id="start-back">Zurück</button>
+</div>
+<p class="startlinks"><button type="button" class="linkbtn" id="start-legal">Datenschutz und Impressum</button></p>
+</div>
+</div>
+
 <header class="appbar"><div class="in">
 <h1>Konzerte</h1>
 <span class="sub" id="sub">Hamburg: Metal &amp; Punk</span>
@@ -59,6 +83,10 @@
 </div>
 </div>
 <section id="v-list">
+<div id="upbanner" class="beta" hidden>
+<p><b id="upbanner-t">Neue Version verfügbar</b></p>
+<button type="button" class="btn fill" id="upbanner-go">Zur Aktualisierung</button>
+</div>
 <div id="beta" class="beta" hidden>
 <p><b>Testversion (Beta).</b> Es kann Fehler geben, alle Angaben ohne Gewähr.</p>
 <button type="button" class="btn fill" data-page="fb">Feedback geben</button>
@@ -130,7 +158,7 @@
 <div class="box"><b>Kurz gesagt</b><p>Deine Merkliste und Einstellungen bleiben auf deinem Gerät. Es gibt kein Konto, keine Werbung, keine Statistik und keine Cookies.</p></div>
 <div class="box"><h3>Verantwortlich</h3><p>Philip Tejkl, <a href="mailto:impressum@tejkl.app">impressum@tejkl.app</a></p></div>
 <div class="box"><h3>Auf deinem Gerät gespeichert</h3><p>Merkliste, Einstellungen und die zuletzt geladenen Konzertdaten. In der Browser-Version liegen sie im Speicher deines Browsers. Du löschst sie, indem du die App deinstallierst oder die Website-Daten im Browser entfernst.</p></div>
-<div class="box"><h3>Verbindungen ins Internet</h3><p>Die Browser-Version wird über GitHub Pages ausgeliefert, die Android-App holt dort die Konzertdaten (beim Öffnen und zweimal täglich im Hintergrund) und du lädst dort die App herunter. Betreiber ist GitHub (GitHub Inc., USA). GitHub erhält dabei technisch bedingt deine IP-Adresse und Angaben zum Gerät bzw. Browser und kann sie in Protokollen speichern. Daten können in die USA übermittelt werden. Zweck ist, die App bereitzustellen (Art. 6 Abs. 1 f DSGVO). Näheres in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p></div>
+<div class="box"><h3>Verbindungen ins Internet</h3><p>Die Browser-Version wird über GitHub Pages ausgeliefert, die Android-App holt dort die Konzertdaten (beim Öffnen und zweimal täglich im Hintergrund, beim Öffnen auch die Angabe zur neuesten App-Version, abschaltbar unter „Mehr“) und du lädst dort die App und ihre Updates herunter. Betreiber ist GitHub (GitHub Inc., USA). GitHub erhält dabei technisch bedingt deine IP-Adresse und Angaben zum Gerät bzw. Browser und kann sie in Protokollen speichern. Daten können in die USA übermittelt werden. Zweck ist, die App bereitzustellen (Art. 6 Abs. 1 f DSGVO). Näheres in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p></div>
 <div class="box"><h3>Links, Kalender, Benachrichtigungen</h3><p>Tippst du auf Tickets, Location oder Quellen, öffnest du fremde Websites mit deren eigenen Datenschutzregeln. „Kalender“ übergibt den Termin an deine Kalender-App, die ihn je nach Einstellung mit deinem Konto abgleicht. Erinnerungen der Android-App erzeugt dein Handy selbst.</p></div>
 <div class="box"><h3>Feedback per E-Mail</h3><p>Schreibst du Feedback, sendest du es mit deiner eigenen Mail-App an feedback@tejkl.app. Die Mail enthält deine Adresse, deinen Text und, wenn du sie stehen lässt, App-Version und Gerätetyp. Das Postfach liegt bei IONOS. Die Angaben werden nur genutzt, um zu antworten und die App zu verbessern, nicht weitergegeben und gelöscht, sobald die Sache erledigt ist.</p></div>
 <div class="box"><h3>Deine Rechte</h3><p>Du kannst Auskunft, Berichtigung, Löschung und Einschränkung verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsicht beschweren, zum Beispiel beim Hamburgischen Beauftragten für Datenschutz und Informationsfreiheit.</p></div>
@@ -140,6 +168,12 @@
 <h2 class="pg">Einstellungen</h2>
 <form id="setf" autocomplete="off">
 <div id="tips"></div>
+<div class="box" id="updbox" hidden>
+<h3>App-Version <span id="upver"></span></h3>
+<p id="uptext" aria-live="polite">Noch nicht gesucht</p>
+<p><button type="button" class="btn fill" id="upbtn">Nach Updates suchen</button></p>
+<label class="sw">Beim Start nach Updates suchen<input id="upauto" type="checkbox"></label>
+</div>
 <div id="remind">
 <label class="sw">Erinnerung am Vortag, 18 Uhr<input id="s-r1" type="checkbox"></label>
 <label class="sw">Erinnerung am Konzerttag, 12 Uhr<input id="s-r0" type="checkbox"></label>

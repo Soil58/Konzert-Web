@@ -1,5 +1,5 @@
 // Offline-Fähigkeit der Browser-Version: immer zuerst das Netz, ohne Netz der zuletzt gesehene Stand.
-const CACHE = "konzerte-v2";
+const CACHE = "konzerte-v3";
 const FILES = ["./", "index.html", "style.css", "app.js", "config.js", "data/konzerte.json", "manifest.webmanifest",
   "fonts/anton-400.ttf", "fonts/inter-400.ttf", "fonts/inter-600.ttf", "fonts/inter-700.ttf"];
 self.addEventListener("install", ev => {
